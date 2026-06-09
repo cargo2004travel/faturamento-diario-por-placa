@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "BillingEntry": {
+      "title": "BillingEntry",
+      "description": "Faturamento diário associado a uma placa de veículo específica.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "ID único do registro de faturamento"
+        },
+        "plate": {
+          "type": "string",
+          "description": "Placa do veículo (padrão Mercosul ou antigo)"
+        },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "Data do faturamento no formato YYYY-MM-DD"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Valor total faturado no dia"
+        },
+        "description": {
+          "type": "string",
+          "description": "Observações ou detalhes adicionais sobre o faturamento"
+        },
+        "category": {
+          "type": "string",
+          "description": "Categoria do serviço (ex: Frete, Entrega, Viagem)"
+        },
+        "percurso": {
+          "type": "string",
+          "description": "Percurso ou rota do faturamento inserido pelo usuário"
+        },
+        "cte": {
+          "type": "string",
+          "description": "Número do CT-e (Conhecimento de Transporte Eletrônico)"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID do usuário do Firebase Auth que criou o registro"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora de criação do registro (Server Timestamp)"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data e hora da última atualização do registro (Server Timestamp)"
+        }
+      },
+      "required": ["plate", "date", "amount", "createdBy"]
+    }
+  },
+  "firestore": {
+    "/billing_entries/{entryId}": {
+      "schema": "BillingEntry",
+      "description": "Coleção global de faturamentos diários gerenciados pelos usuários"
+    }
+  }
+}

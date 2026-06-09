@@ -1,0 +1,6 @@
+{
+  "name": "Faturamento Diário por Placa",
+  "description": "Sistema para gerenciar e acompanhar o faturamento diário por placa de veículo, com suporte a banco de dados e filtros por período.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

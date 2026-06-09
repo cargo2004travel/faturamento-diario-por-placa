@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Billing Entry Schema and Value Validator
+    function isValidBillingEntry(data) {
+      return data.keys().hasAll(['plate', 'date', 'amount', 'createdBy'])
+        && (data.keys().size() >= 4 && data.keys().size() <= 11)
+        && data.plate is string
+        && data.plate.size() > 0
+        && data.plate.size() <= 15
+        && data.date is string
+        && data.date.size() == 10
+        && data.amount is number
+        && data.amount >= 0.0
+        && data.amount <= 1000000.0
+        && data.createdBy is string
+        && data.createdBy == request.auth.uid
+        && (!data.keys().hasAny(['description']) || (data.description is string && data.description.size() <= 500))
+        && (!data.keys().hasAny(['category']) || (data.category is string && data.category.size() <= 100))
+        && (!data.keys().hasAny(['percurso']) || (data.percurso is string && data.percurso.size() <= 150))
+        && (!data.keys().hasAny(['cte']) || (data.cte is string && data.cte.size() <= 100))
+        && (!data.keys().hasAny(['createdAt']) || data.createdAt is timestamp)
+        && (!data.keys().hasAny(['updatedAt']) || data.updatedAt is timestamp);
+    }
+
+    // Match block for Billing Entries
+    match /billing_entries/{entryId} {
+      allow get: if isSignedIn() && existing().createdBy == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.createdBy == request.auth.uid;
+      
+      allow create: if isSignedIn() 
+        && isValidId(entryId)
+        && isValidBillingEntry(incoming())
+        && (!incoming().keys().hasAny(['createdAt']) || incoming().createdAt == request.time)
+        && (!incoming().keys().hasAny(['updatedAt']) || incoming().updatedAt == request.time);
+        
+      allow update: if isSignedIn() 
+        && isValidId(entryId)
+        && isValidBillingEntry(incoming())
+        && existing().createdBy == request.auth.uid
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+        
+      allow delete: if isSignedIn() && existing().createdBy == request.auth.uid;
+    }
+  }
+}
